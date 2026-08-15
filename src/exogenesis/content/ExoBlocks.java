@@ -49,7 +49,7 @@ public class ExoBlocks{
 
     //blocks
     astral, starFleet, cosmos, armada, astrology, stellar, coldPlasmaThrower, sagittarius, nebula, halley, magnetar, neutronMortar, biltzar,
-    supernova, thuban, polaris, lunar, /*theia, constellation, tesseract, hypernovaBurst,*/
+    supernova, thuban, polaris, lunar, /*, constellation, tesseract, hypernovaBurst,*/
     genesisFactory,
     //erekir
     trueMechFabricator, supportFabricator, hoverFabricator, trueMechRefabricator, supportRefabricator, hoverRefabricator,
