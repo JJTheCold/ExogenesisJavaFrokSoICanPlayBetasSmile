@@ -6,6 +6,6 @@
     "description": ".",
     "version": "v1",
     "minGameVersion": 158,
-    "java": true
-
+    "java": true,
+    "hidden": true
 }
