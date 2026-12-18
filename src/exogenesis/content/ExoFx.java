@@ -221,7 +221,19 @@ public class ExoFx{
                     });
                 }
             }),
+            nuclearSpark = new Effect(34f, e -> {
+                color(Color.valueOf("64bcff"), Color.valueOf("ed5940"), e.fin());
+                stroke(e.fout() * 1.5f + 0.5f);
 
+                rand.setSeed(e.id);
+                for(int i = 0; i < 5; i++){
+                    float ang = e.rotation + rand.range(5f), len = rand.random(500f * e.finpow());
+                    e.scaled(e.lifetime * rand.random(0.5f, 1f), p -> {
+                        v.trns(ang, len);
+                        lineAngle(e.x + v.x, e.y + v.y, ang, p.fout(circleOut) * 40f + 0.5f);
+                    });
+                }
+            }),
             randLifeSparkCone = new Effect(23f, e -> {
                 color(Color.white, e.color, e.fin());
                 stroke(e.fout() * 1.5f + 0.5f);
@@ -232,6 +244,19 @@ public class ExoFx{
                     e.scaled(e.lifetime * rand.random(0.2f, 1f), p -> {
                         v.trns(ang, len);
                         lineAngle(e.x + v.x, e.y + v.y, ang, p.fout() * 10f + 0.5f);
+                    });
+                }
+            }),
+            randLifeSparkConeFew = new Effect(23f, e -> {
+                color(Color.white, e.color, e.fin());
+                stroke(e.fout() * 1.5f + 0.5f);
+
+                rand.setSeed(e.id);
+                for(int i = 0; i < 5; i++){
+                    float ang = e.rotation + rand.range(20f), len = rand.random(60f * e.finpow());
+                    e.scaled(e.lifetime * rand.random(0.2f, 1f), p -> {
+                        v.trns(ang, len);
+                        lineAngle(e.x + v.x, e.y + v.y, ang, p.fout() * 6f + 0.5f);
                     });
                 }
             }),
@@ -508,6 +533,29 @@ public class ExoFx{
                 float circleRad = 4f + e.finpow() * 45f;
                 Lines.circle(e.x, e.y, circleRad);
             }),
+
+            heliumStarFlash = new Effect(35, 160f, e -> {
+                color(e.color);
+                for (int i = 0; i < 4; i++) {
+                    Drawf.tri(e.x, e.y, e.fout() * 9.5f, e.fout() * 230, e.rotation + (90 * i));
+                }
+                color();
+                for (int i = 0; i < 4; i++) {
+                    Drawf.tri(e.x, e.y, e.fout() * 6.5f, e.fout() * 120, e.rotation + (90 * i));
+                }
+                color(Color.white);
+                stroke(e.fout() * 2f);
+                float circleRad = 10f + e.finpow() * 75f;
+                Lines.circle(e.x, e.y, circleRad);
+
+                color(Color.white);
+
+                e.scaled(6, i -> {
+                    stroke(5f * i.fout());
+                    Lines.circle(e.x, e.y, 40f + i.fin() * 65f);
+                });
+            }).layer(Layer.effect + 0.002f),
+
             greenPulse = new Effect(16, e -> {
                 color(Color.white, Pal.heal, e.fin());
                 stroke(2.5f + e.fout());
@@ -560,6 +608,7 @@ public class ExoFx{
                     Lines.circle(e.x, e.y, 40f + i.fin() * 65f);
                 });
             }).layer(Layer.effect + 0.002f),
+
             odinNukeShockWave = new Effect(160F, 1600f, e -> {
                 float rad = 60f;
                 rand.setSeed(e.id);
@@ -610,7 +659,7 @@ public class ExoFx{
                 color(Color.valueOf("ffa665"));
                 alpha(0.7f);
                 for(int i = 0; i < 4; i++){
-                    rand.setSeed(b.id*2 + i);
+                    rand.setSeed(b.id * 2L + i);
                     float lenScl = rand.random(0.4f, 1f);
                     int fi = i;
                     b.scaled(b.lifetime * lenScl, e -> {
@@ -1273,38 +1322,54 @@ public class ExoFx{
         }
         Lines.endLine();
     }).followParent(false),
-            spawnWave = new Effect(60f, e -> {
-                stroke(3 * e.fout(), e.color);
-                circle(e.x, e.y, e.rotation * e.finpow());
-            }),
-            hugeSmokeGray = new Effect(40f, e -> {
-                Draw.color(Color.gray, Color.darkGray, e.fin());
-                Angles.randLenVectors(e.id, 6, 2.0F + 19.0F * e.finpow(), (x, y) -> Fill.circle(e.x + x / 2.0F, e.y + y / 2.0F, e.fout() * 2f));
-                e.scaled(25f, i -> Angles.randLenVectors(e.id, 6, 2.0F + 19.0F * i.finpow(), (x, y) -> Fill.circle(e.x + x, e.y + y, i.fout() * 4.0F)));
-            }),
+    spawnWave = new Effect(60f, e -> {
+        stroke(3 * e.fout(), e.color);
+        circle(e.x, e.y, e.rotation * e.finpow());
+    }),
+    hugeSmokeGray = new Effect(40f, e -> {
+        Draw.color(Color.gray, Color.darkGray, e.fin());
+        Angles.randLenVectors(e.id, 6, 2.0F + 19.0F * e.finpow(), (x, y) -> Fill.circle(e.x + x / 2.0F, e.y + y / 2.0F, e.fout() * 2f));
+        e.scaled(25f, i -> Angles.randLenVectors(e.id, 6, 2.0F + 19.0F * i.finpow(), (x, y) -> Fill.circle(e.x + x, e.y + y, i.fout() * 4.0F)));
+    }),
+    healColor = new Effect(11, e -> {
+        color(e.color);
+        stroke(e.fout() * 2f);
+        Lines.circle(e.x, e.y, 2f + e.finpow() * 7f);
+    }),
+    healPink = new Effect(11, e -> {
+        color(ExoPal.erekirPink);
+        stroke(e.fout() * 2f);
+        Lines.circle(e.x, e.y, 2f + e.finpow() * 7f);
+    }),
+    squarePulse = new Effect(9, e -> {
+        color(Color.white, e.color, e.fin());
+        stroke(0.9f + e.fout());
+        Lines.square(e.x, e.y, e.fin() * 15f, e.rotation + 45f);
 
-                    squareHitsmall = new Effect(13f, e -> {
-                        color(e.color);
-                        Angles.randLenVectors(e.id, 10, e.fin() * 20f, (x, y) -> Fill.square(e.x + x, e.y + y, 3f * e.fout()));
+        Drawf.light(e.x, e.y, 23f, e.color, e.fout() * 0.7f);
+    }),
+    squareHitsmall = new Effect(13f, e -> {
+        color(e.color);
+        Angles.randLenVectors(e.id, 10, e.fin() * 20f, (x, y) -> Fill.square(e.x + x, e.y + y, 3f * e.fout()));
 
-                        Tmp.c1.set(e.color).a(e.fout(Interp.pow3In));
+        Tmp.c1.set(e.color).a(e.fout(Interp.pow3In));
 
-                        z(Layer.effect + 1f);
-                        blend(Blending.additive);
-                        Fill.light(e.x, e.y, 4, 20f * e.fin(Interp.pow5Out), Color.clear, Tmp.c1);
-                        blend();
-                    }),
-                    squareHitBig = new Effect(13f, e -> {
-                        color(e.color);
-                        Angles.randLenVectors(e.id, 10, e.fin() * 20f, (x, y) -> Fill.square(e.x + x, e.y + y, 5f * e.fout()));
+        z(Layer.effect + 1f);
+        blend(Blending.additive);
+        Fill.light(e.x, e.y, 4, 20f * e.fin(Interp.pow5Out), Color.clear, Tmp.c1);
+        blend();
+    }),
+    squareHitBig = new Effect(13f, e -> {
+        color(e.color);
+        Angles.randLenVectors(e.id, 10, e.fin() * 20f, (x, y) -> Fill.square(e.x + x, e.y + y, 5f * e.fout()));
 
-                        Tmp.c1.set(e.color).a(e.fout(Interp.pow3In));
+        Tmp.c1.set(e.color).a(e.fout(Interp.pow3In));
 
-                        z(Layer.effect + 1f);
-                        blend(Blending.additive);
-                        Fill.light(e.x, e.y, 4, 25f * e.fin(Interp.pow5Out), Color.clear, Tmp.c1);
-                        blend();
-                    }),
+        z(Layer.effect + 1f);
+        blend(Blending.additive);
+        Fill.light(e.x, e.y, 4, 25f * e.fin(Interp.pow5Out), Color.clear, Tmp.c1);
+        blend();
+    }),
                             squareHitBigger = new Effect(20f, e -> {
                                 color(e.color);
                                 z(Layer.effect + 1f);
@@ -1425,8 +1490,15 @@ public class ExoFx{
                             lineAngle(e.x + x, e.y + y, Mathf.angle(x, y), e.fslope() * 11f + 0.5f);
                         });
                     }),
+                    ballfireHydrogen = new Effect(20f, e -> {
+                        color(Color.valueOf("91b3ff"), Pal.lightFlame, Pal.darkFlame, e.fin());
+
+                        randLenVectors(e.id, 2, 2f + e.fin() * 7f, (x, y) -> {
+                            Fill.circle(e.x + x, e.y + y, 0.2f + e.fout() * 1.5f);
+                        });
+                    }),
                     ballfireHelium = new Effect(20f, e -> {
-                        color(Color.valueOf("ecb5ff"), Color.valueOf("ffda71"), Color.valueOf("ff5a37"), e.fin());
+                        color(Color.valueOf("91b3ff"), Color.valueOf("ffda71"), Color.valueOf("ff5a37"), e.fin());
 
                         randLenVectors(e.id, 2, 2f + e.fin() * 7f, (x, y) -> {
                             Fill.circle(e.x + x, e.y + y, 0.2f + e.fout() * 1.5f);
@@ -1687,6 +1759,16 @@ public class ExoFx{
                 maxRot = 380.0F;
                 layer = 110.005F;
             }},
+            CatastropheSwirl = new SwirlEffect(){{
+                lifetime = 45.0F;
+                colorFrom = ExoPal.genesisTitan;
+                colorTo = Pal.techBlue;
+                length = 5;
+                width = 3;
+                minRot = 100.0F;
+                maxRot = 380.0F;
+                layer = 110.005F;
+            }},
             redStarSwirl = new SwirlEffect(){{
                 lifetime = 75.0F;
                 length = 8;
@@ -1790,6 +1872,14 @@ public class ExoFx{
 
                  randLenVectors(e.id, 7, length, e.rotation, 0f, (x, y) -> {
                      lineAngle(e.x + x, e.y + y, Mathf.angle(x, y), e.fout() * 9f);
+                 });
+             }),
+             railgunSpark2 = new Effect(26f, e -> {
+                 color(e.color);
+//                 float length = !(e.data instanceof Float) ? 40f : (Float)e.data;
+
+                 randLenVectors(e.id, 3, 30, e.rotation, e.fin(), (x, y) -> {
+                     lineAngle(e.x + x, e.y + y, Mathf.angle(x, y), e.fin() * 2f);
                  });
              }),
              hitEmpColorSpark = new Effect(40, e -> {

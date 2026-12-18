@@ -48,7 +48,7 @@ public class ExoUnitTypes {
     flicker, ember, blaze, pyric, phlogiston,
     prayer, apprise, revelation, enlightenment, excelsus,
     aim, gleam, wise,
-    cobble, upswell, rumble, firering, earthquake,
+    flint, upswell, rumble, firering, earthquake,
     // Genesis Legion
     calamityFlier, calamityServent,
     twinkle, starlight, stardustVoyager, orion, galileo, kuiper, oort, sirius, scout, guard, sentry, sentinel, overseer /* stele, pedestal, pylon, pillaster, monolith, meteor, asteroid, comet, planetoid, moon */;
@@ -2699,7 +2699,6 @@ public class ExoUnitTypes {
                     rotationOffset = 90f;
                     trailRotation = true;
                     trailEffect = ExoFx.coolBulletTrail;
-
                     trailWidth = 3f;
                     trailLength = 6;
                     hitEffect = despawnEffect = ExoFx.blastExplosionColor;
@@ -3117,10 +3116,127 @@ public class ExoUnitTypes {
         }};
 
         //GeoComplex
+        flint = new HadroxUnitType("flint") {{
+            constructor = LegsUnit::create;
+            speed = 0.82f;
+            hitSize = 14f;
+            health = 386f;
+            rotateSpeed = 2.2f;
+            faceTarget = true;
+            armor = 4;
+            shadowElevation = 0.1f;
+            targetAir = false;
+            allowLegStep = true;
+            hovering = true;
+            legPhysicsLayer = false;
+            legGroupSize = 3;
+            legPairOffset = 0.8f;
+            legCount = 6;
+            legExtension = -2;
+            legMoveSpace = 0.8f;
+            legContinuousMove = true;
+            lockLegBase = true;
+            rippleScale = 0.2f;
+            legBaseOffset = 2.6f;
+            legLength = 10;
+            legStraightness = 0.17f;
+            baseLegStraightness = 0.1f;
+            weapons.add(new Weapon(name + "-pulse-weapon") {{
+                reload = 80f;
+                shootY = 7.25f;
+                recoil = 0f;
+                shoot.firstShotDelay = 20;
+                minWarmup = 0.8f;
+                rotate = true;
+                rotationLimit = 45;
+                rotateSpeed = 3.2f;
+                shootSound = Sounds.shootScepterSecondary;
+                mirror = false;
+                parts.addAll(
+                        new RegionPart("-blastbit") {{
+                            mirror = false;
+                            progress = PartProgress.charge.curve(Interp.fastSlow);
+                            y = 0;
+                            moveY = 7.25f;
+                            children.addAll(
+                                    new FlarePart(){{
+                                        progress = PartProgress.charge.curve(Interp.fastSlow);
+                                        color2 = ExoPal.cronusRedlight;
+                                        color1 = ExoPal.cronusRed;
+                                        followRotation = true;
+                                        rotation = 45;
+                                        radius = 0;
+                                        radiusTo = 8;
+                                        stroke = 2.7f;
+                                    }}
+                            );
+                            under = true;
+                        }},
+                        new RegionPart("-back") {{
+                            mirror = false;
+                            progress = PartProgress.recoil;
+                            moveY = -3.3f;
+                            under = true;
+                        }}
+                );
+                x = 5.5f;
+                bullet = new ExoBasicBulletType(8f, 8){{
+                    width = height = 1f;
+                    drag = 0.0015f;
+                    scaleLife = true;
+                    addDamageMultiplier(
+                            energy, 0.5f,
+                            explosive, 0.5f
+                    );
+                    parts.addAll(
+                            new FlarePart(){{
+                                progress = PartProgress.life;
+                                color2 = ExoPal.cronusRedlight;
+                                color1 = ExoPal.cronusRed;
+                                rotation = 45;
+                                radius = 13;
+                                radiusTo = 6;
+                                followRotation = true;
+                                stroke = 3.5f;
+                            }}
+                    );
+                    lifetime = 28;
+                    shrinkInterp = Interp.slope;
+                    backColor = hitColor = ExoPal.cronusRed;
+                    frontColor = ExoPal.cronusRedlight;
+                    trailColor = ExoPal.cronusRed;
+                    fragBullets = 4;
+                    fragRandomSpread = 0;
+                    fragSpread = 90;
+                    fragBullet = new ExoLaserBulletType(){{
+                        length = 20f;
+                        lifetime = 47;
+                        addDamageMultiplier(
+                                energy, 0.5f,
+                                explosive, 0.5f
+                        );
+                        damage = 25f;
+                        sideWidth = 0f;
+                        lifetime = 45;
+                        width = 12f;
+                        hitColor = ExoPal.cronusRed;
+                        colors = new Color[]{ExoPal.cronusRedDark.cpy().a(0.3f), ExoPal.cronusRed, ExoPal.cronusRedlight};
+                    }};
+                    trailChance = 0.44f;
+                    rotationOffset = 90f;
+                    trailRotation = true;
+                    trailLength = 5;
+                    trailWidth = 1;
+                    trailEffect = ExoFx.coolBulletTrail;
+                    shootEffect = new MultiEffect(Fx.shootScepterSecondary, Fx.shootSmallColor);
+                    hitEffect = despawnEffect = new MultiEffect(ExoFx.blastExplosionColor, ExoFx.hitEmpColorSpark);
+                }};
+            }});
+        }};
         upswell = new HadroxUnitType("upswell") {{
             constructor = LegsUnit::create;
             speed = 0.8f;
-            hitSize = 13f;
+            hitSize = 18f;
             health = 530f;
             rotateSpeed = 2.5f;
             faceTarget = true;
@@ -3214,7 +3330,7 @@ public class ExoUnitTypes {
                 shoot.shots = 10;
                 shoot.shotDelay = 2.5f;
                 cooldownTime = 30f;
-                bullet = new ExoBasicBulletType(7f, 10){{
+                bullet = new ExoBasicBulletType(7f, 14){{
                     width = 4.5f;
                     height = 25f;
                     addDamageMultiplier(
@@ -3228,13 +3344,14 @@ public class ExoUnitTypes {
                     backColor = hitColor = ExoPal.geoComplexBlue;
                     frontColor = Pal.lancerLaser;
                     trailColor = ExoPal.geoComplexBlue;
+                    despawnEffect = Fx.hitBulletColor;
                     shootEffect = new MultiEffect(Fx.shootScepterSecondary, Fx.shootSmallColor);
                     hitEffect = ExoHitFx.hitScepterSecondaryColor;
                 }};
             }});
         }};
         rumble = new HadroxUnitType("rumble"){{
-            speed = 0.5f;
+            speed = 0.33f;
             hitSize = 32f;
             rotateSpeed = 2.2f;
             health = 1400;
@@ -3258,25 +3375,21 @@ public class ExoUnitTypes {
             legSplashDamage = 22;
             legSplashRange = 30;
             drawShields = false;
-            parts.addAll(
-                    new RegionPart("-plate"){{
-                        mirror = false;
-                    }}
-            );
-            abilities.add(new ForceFieldAbility(60f, 0.5f, 1600f, 60f, 360, 45));
+            abilities.add(new ForceFieldAbility(60f, 1f, 1600f, 60f, 360, 45));
 
             shadowElevation = 0.4f;
             groundLayer = Layer.legUnit - 1f;
             weapons.add(new Weapon("exogenesis-rumble-weapon"){{
                 shootSound = Sounds.shootScepter;
-                x = 19.75f;
-                y = 0;
-                shootY = 12.0f;
-                shake = 3;
+                x = 23.0f;
+                y = 2f;
+                layerOffset = -0.001f;
+                shootY = 14.5f;
+                shake = 2;
                 reload = 70f;
                 heatColor = Color.red;
                 top = false;
-                rotate = false;
+                mirror = rotate = false;
                 recoil = 2;
                 inaccuracy = 2f;
                 shoot = new ShootPattern(){{
@@ -3312,6 +3425,77 @@ public class ExoUnitTypes {
                     trailWidth = 3.5f;
                 }};
             }});
+            weapons.add(new Weapon("exogenesis-geocomplex-gun") {{
+                reload = 40f;
+                shootY = 6.25f;
+                recoil = 1f;
+                inaccuracy = 3;
+                rotate = true;
+                rotateSpeed = 2.2f;
+                shootSound = Sounds.shootSalvo;
+                mirror = false;
+                x = -9;
+                y = 6.25f;
+                shoot.shots = 3;
+                shoot.shotDelay = 3.5f;
+                cooldownTime = 30f;
+
+                bullet = new ExoBasicBulletType(5f, 10){{
+                    width = 5.5f;
+                    height = 9f;
+                    addDamageMultiplier(
+                            kinetic, 1f
+                    );
+                    lifetime = 28;
+                    shrinkX = 0.6f;
+                    shrinkY = 0f;
+                    trailWidth = 0.6f;
+                    trailLength = 5;
+                    shrinkInterp = Interp.slope;
+                    backColor = hitColor = ExoPal.geoComplexBlue;
+                    frontColor = Pal.lancerLaser;
+                    trailColor = ExoPal.geoComplexBlue;
+                    despawnEffect = Fx.hitBulletColor;
+                    shootEffect = new MultiEffect(ExoShootFx.colorSparkShootSmall, Fx.shootSmallColor);
+                    hitEffect = ExoHitFx.hitScepterSecondaryColor;
+                }};
+            }});
+            weapons.add(new Weapon("exogenesis-geocomplex-gun") {{
+                reload = 40f;
+                shootY = 6.25f;
+                recoil = 1f;
+                inaccuracy = 3;
+                rotate = true;
+                rotateSpeed = 2.2f;
+                shootSound = Sounds.shootSalvo;
+                mirror = false;
+                x = -9;
+                y = -8.0f;
+                shoot.shots = 3;
+                shoot.shotDelay = 3.5f;
+                cooldownTime = 30f;
+
+                bullet = new ExoBasicBulletType(5f, 10){{
+                    width = 5.5f;
+                    height = 9f;
+                    addDamageMultiplier(
+                            kinetic, 1f
+                    );
+                    lifetime = 28;
+                    shrinkX = 0.6f;
+                    shrinkY = 0f;
+                    trailWidth = 0.6f;
+                    trailLength = 5;
+                    shrinkInterp = Interp.slope;
+                    backColor = hitColor = ExoPal.geoComplexBlue;
+                    frontColor = Pal.lancerLaser;
+                    trailColor = ExoPal.geoComplexBlue;
+                    despawnEffect = Fx.hitBulletColor;
+                    shootEffect = new MultiEffect(ExoShootFx.colorSparkShootSmall, Fx.shootSmallColor);
+                    hitEffect = ExoHitFx.hitScepterSecondaryColor;
+                }};
+            }});
+
         }};
         firering = new HadroxUnitType("firering"){{
             constructor = LegsUnit::create;
@@ -5159,18 +5343,43 @@ public class ExoUnitTypes {
                 shootSound = Sounds.shootCleroi;
                 showStatSprite = false;
                 recoil = 0;
-                bullet = new ChainLightningBulletType() {{
-                    lightningColor = hitColor = ExoPal.genesisTitan;
-                    shootEffect = Fx.colorSpark;
-                    hitEffect = ExoHitFx.hitFlamePlasmaColor;
-                    range = 125;
-                    arc = 0.4f;
-                    targetRange = 10;
-                    branches = 3;
-                    width = 3;
-                    damage = 8;
-                    chainLightning = 2;
-                    segmentLength = 12;
+                bullet = new ExoEmpBulletType() {{
+                    width = height = 4f;
+                    addDamageMultiplier(
+                            graviton, 0.5f,
+                            ExoDamageTypes.energy, 0.5f
+                    );
+                    sprite = "circle-bullet";
+                    parts.addAll(
+                            new FlarePart(){{
+                                progress = PartProgress.life;
+                                color1 = ExoPal.genesisTitan;
+                                radius = 7;
+                                radiusTo = 7;
+                                followRotation = true;
+                                stroke = 2f;
+                            }}
+                    );
+                    weaveMag = 1f;
+                    weaveScale = 3;
+                    frontColor = Color.white;
+                    backColor = hitColor = trailColor = ExoPal.genesisTitan;
+                    lifetime = 50f;
+                    speed = 7f;
+                    damage = 100f;
+                    splashDamageRadius = 0;
+                    shrinkY = shrinkX = 0;
+                    radius = 20f;
+                    timeIncrease = 10f;
+                    powerDamageScl = 0.3f;
+                    powerSclDecrease = 0.5f;
+                    unitDamageScl = 0.3f;
+                    despawnHit = true;
+
+                    hitEffect = ExoFx.hitBulletColorExo;
+                    shootEffect = new MultiEffect( ExoFx.hitMeltColor, Fx.shootSmallColor);
+                    trailLength = 5;
+                    trailWidth = 1.5f;
                 }};
             }});
         }};
@@ -5198,7 +5407,8 @@ public class ExoUnitTypes {
             legGroupSize = 2;
             legPairOffset = 1f;
             legExtension = -25;
-            legContinuousMove = lockLegBase = true;
+            legContinuousMove = true;
+            lockLegBase = true;
             rippleScale = 10f;
             legBaseOffset = 53;
             legSplashDamage = 886;
@@ -5209,7 +5419,7 @@ public class ExoUnitTypes {
                         color = colorTo = ExoPal.genesisTitan;
                         size = 23;
                         sizeTo = 23;
-                        edge = 30;
+                        edge = 15;
                         edgeTo = 30;
                         mirror = false;
                         y = -8;
@@ -5386,14 +5596,14 @@ public class ExoUnitTypes {
                 rotateSpeed = recoil = shake = 2f;
                 x = 45;
                 y = 25;
-                shootSound = Sounds.shootAvert;
+                shootSound = Sounds.shootSalvo;
                 shoot = new ShootPattern(){{
-                    shotDelay = 1;
+                    shotDelay = 2;
                     shots = 4;
                 }};
                 xRand = 3;
                 shootY = 8;
-                velocityRnd = 0.4f;
+                velocityRnd = 0.3f;
                 inaccuracy = 2;
                 cooldownTime = 15;
                 shootCone = 45;
@@ -5427,7 +5637,7 @@ public class ExoUnitTypes {
                                 stroke = 2.5f;
                             }}
                     );
-                    weaveMag = 2;
+                    weaveMag = 1;
                     weaveScale = 6;
                     frontColor = Color.white;
                     backColor = hitColor = trailColor = ExoPal.genesisTitan;
@@ -5445,7 +5655,7 @@ public class ExoUnitTypes {
                     status = StatusEffects.blasted;
                     statusDuration = 100;
                     hitEffect = ExoFx.coloredHitLarge;
-                    shootEffect = ExoShootFx.neutronShoot;
+                    shootEffect = new MultiEffect( ExoFx.colorSparkShoot, Fx.shootBigColor);
                     trailLength = 12;
                     trailWidth = 1.5f;
                 }};
@@ -5456,14 +5666,14 @@ public class ExoUnitTypes {
                 rotateSpeed = recoil = shake = 2f;
                 x = 76;
                 y = -8;
-                shootSound = Sounds.shootAvert;
+                shootSound = Sounds.shootSalvo;
                 shoot = new ShootPattern(){{
-                    shotDelay = 1;
+                    shotDelay = 2;
                     shots = 4;
                 }};
                 xRand = 3;
                 shootY = 8;
-                velocityRnd = 0.4f;
+                velocityRnd = 0.3f;
                 inaccuracy = 2;
                 cooldownTime = 15;
                 shootCone = 45;
@@ -5497,7 +5707,7 @@ public class ExoUnitTypes {
                                 stroke = 2.5f;
                             }}
                     );
-                    weaveMag = 2;
+                    weaveMag = 1;
                     weaveScale = 6;
                     frontColor = Color.white;
                     backColor = hitColor = trailColor = ExoPal.genesisTitan;
@@ -5515,7 +5725,7 @@ public class ExoUnitTypes {
                     status = StatusEffects.blasted;
                     statusDuration = 100;
                     hitEffect = ExoFx.coloredHitLarge;
-                    shootEffect = ExoShootFx.neutronShoot;
+                    shootEffect = new MultiEffect( ExoFx.colorSparkShoot, Fx.shootBigColor);
                     trailLength = 12;
                     trailWidth = 1.5f;
 
@@ -5548,36 +5758,29 @@ public class ExoUnitTypes {
                             y = 0;
                         }}
                 );
-                bullet = new BlackHoleBulletType(4.5f, 35){{
+                bullet = new BlackHoleBulletType(8.5f, 35){{
+                    drag = 0.02f;
                     horizonRadius = 16;
                     lensingRadius = horizonRadius + 8;
                     suctionRadius = splashDamageRadius;
                     swirlEffects = 3;
                     swirlInterval = 5f;
-                    shrinkTime = 60;
-                    swirlEffect = new SwirlEffect(){{
-                        lifetime = 45.0F;
-                        colorFrom = ExoPal.genesisTitan;
-                        colorTo = Pal.techBlue;
-                        length = 5;
-                        width = 3;
-                        minRot = 100.0F;
-                        maxRot = 380.0F;
-                        layer = 110.005F;
-                    }};
+                    growTime = 30;
+                    shrinkTime = 120;
+                    swirlEffect = ExoFx.CatastropheSwirl;
                     bulletDamage = 30f;
                     scaledBulletForce = 2.5f;
                     color = hitColor = trailColor = ExoPal.genesisTitan;
                     smokeEffect = new MultiEffect(ExoFx.randLifeSparkExo, Fx.circleColorSpark, ExoShootFx.neutronShoot);
                     hitEffect = new MultiEffect(ExoHitFx.smallerExplosionFragExo, ExoHitFx.smallerLightSmallExo, ExoFx.calamityExplostion);
-                    lifetime = 87f;
+                    lifetime = 127f;
                     splashDamage = 2650;
                     splashDamageRadius = 125;
                     shootEffect = ExoFx.coloredHitLarge;
                 }};
             }});
             weapons.add(new Weapon("exogenesis-clamaity-turret") {{
-                reload = 100f;
+                reload = 101f;
                 mirror = rotate = true;
                 alternate = true;
                 rotateSpeed = 1.5f;
@@ -5601,30 +5804,22 @@ public class ExoUnitTypes {
                             y = 0;
                         }}
                 );
-                bullet = new BlackHoleBulletType(5.5f, 35){{
-                    horizonRadius = 10;
+                bullet = new BlackHoleBulletType(8.5f, 35){{
+                    drag = 0.02f;
+                    horizonRadius = 16;
                     lensingRadius = horizonRadius + 8;
                     suctionRadius = splashDamageRadius;
-                    starWidth = 12;
-                    starHeight = 12;
                     swirlEffects = 3;
                     swirlInterval = 5f;
-                    swirlEffect = new SwirlEffect(){{
-                        lifetime = 45.0F;
-                        colorFrom = ExoPal.genesisTitan;
-                        colorTo = Pal.techBlue;
-                        length = 5;
-                        width = 3;
-                        minRot = 100.0F;
-                        maxRot = 380.0F;
-                        layer = 110.005F;
-                    }};
+                    growTime = 30;
+                    shrinkTime = 120;
+                    swirlEffect = ExoFx.CatastropheSwirl;
                     bulletDamage = 30f;
                     scaledBulletForce = 2.5f;
                     color = hitColor = trailColor = ExoPal.genesisTitan;
                     smokeEffect = new MultiEffect(ExoFx.randLifeSparkExo, Fx.circleColorSpark, ExoShootFx.neutronShoot);
                     hitEffect = new MultiEffect(ExoHitFx.smallerExplosionFragExo, ExoHitFx.smallerLightSmallExo, ExoFx.calamityExplostion);
-                    lifetime = 67f;
+                    lifetime = 127f;
                     splashDamage = 2650;
                     splashDamageRadius = 125;
                     shootEffect = ExoFx.coloredHitLarge;

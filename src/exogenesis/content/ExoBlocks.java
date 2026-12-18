@@ -8,6 +8,7 @@ import exogenesis.type.bullet.*;
 import exogenesis.type.bullet.vanilla.*;
 import exogenesis.type.weather.LightningStorm;
 import exogenesis.world.blocks.unit.UnitCrafter;
+import exogenesis.world.meta.ExoEnv;
 import exogenesis.world.turrets.PowerShootTypeTurret;
 import exogenesis.world.turrets.SpeedupTurret;
 import exogenesis.graphics.ExoPal;
@@ -29,6 +30,8 @@ import mindustry.gen.*;
 import mindustry.graphics.*;
 import mindustry.world.*;
 import mindustry.world.blocks.defense.turrets.*;
+import mindustry.world.blocks.production.BurstDrill;
+import mindustry.world.blocks.production.GenericCrafter;
 import mindustry.world.blocks.units.*;
 import mindustry.world.consumers.ConsumeLiquid;
 import mindustry.world.draw.*;
@@ -44,8 +47,18 @@ public class ExoBlocks{
     public static Block
     //serpulo
     pine, ignition, guard, comet, forebode, enforcer, warden, javelin, orbit, indurance, avenger, weld, longinus, phantom, supercritical, augur, projectJupiter, nexusCannon, dread, fallout, testTurret,
+
+    alephPad, dartPad, tauPad, tridentPad,
+    //Production
+     thermiteFactory, osmiumSmelter, nucleationFurnace, alloyKiln, voltriumFurnace, theWorldCracker,
+    solarFarm, JupitiumReactor,
+
     //Erekir
     fusionTorch, oracle, levaithan, nuclearFury, gammaPulse,
+
+    kilotonForge, voltriumBlastFurnace,
+
+    omegaPad, exudePad, glaivePad,  javalinPad, deltaPad,
 
     //blocks
     astral, starFleet, cosmos, armada, astrology, stellar, coldPlasmaThrower, sagittarius, nebula, halley, magnetar, neutronMortar, biltzar,
@@ -59,6 +72,223 @@ public class ExoBlocks{
     testShooter, heliumFlash;
 
     public static void load(){
+        thermiteFactory = new GenericCrafter("thermite-factory"){{
+            requirements(Category.crafting, with(Items.lead, 50, Items.titanium, 30));
+            researchCostMultiplier = 0.1f;
+            craftEffect = Fx.none;
+            outputItem = new ItemStack(ExoItems.thermite, 3);
+            craftTime = 100f;
+            size = 3;
+            hasPower = hasLiquids = hasItems = true;
+            drawer = new DrawMulti(new DrawRegion(),
+                    new DrawDefault(),
+                    new DrawRegion(){{
+                        suffix = "-piece1";
+                        spinSprite = true;
+                        rotateSpeed = 1f;
+                    }},
+                    new DrawRegion(){{
+                        suffix = "-piece2";
+                        spinSprite = true;
+                        rotateSpeed = 0.5f;
+            }}
+            );
+            ambientSound = Sounds.loopMachineSpin;
+            ambientSoundVolume = 0.07f;
+            consumeItems(with(Items.pyratite, 2, Items.copper, 1));
+            consumePower(0.40f);
+        }};
+        osmiumSmelter = new GenericCrafter("osmium-smelter"){{
+            requirements(Category.crafting, with(Items.silicon, 80, Items.lead, 115, Items.graphite, 60, Items.titanium, 80));
+            craftEffect = Fx.ballfire;
+            updateEffect = Fx.none;
+            outputItems = ItemStack.with( ExoItems.osmium, 4);
+            craftTime = 380f;
+            itemCapacity = 30;
+            size = 4;
+            hasPower = hasItems = true;
+            drawer = new DrawMulti(new DrawRegion(), new DrawDefault(),
+                    new DrawFlame() {{
+                        flameRadiusIn = flameRadius = 0;
+                    }},
+                    new DrawCrucibleFlame(){{
+                        flameColor = Color.valueOf("fc8e6d");
+                        particleSize = 4.2f;
+                        particleInterp = Interp.pow5In;
+                        particleRad = 13;
+                        particleLife = 40.0F;
+                        particles = 60;
+                    }},
+                    new DrawGlowRegion("-heat"){{
+                        color = Color.valueOf("fc8e6d");
+                        glowIntensity = 0.1f;
+                        alpha = 0.8f;
+                    }}
+            );
+            ambientSound = Sounds.loopSmelter;
+            ambientSoundVolume = 0.07f;
+            consumeItems(with(ExoItems.thermite, 1, Items.copper, 8));
+            consumePower(4.60f);
+        }};
+        alloyKiln = new GenericCrafter("alloy-kiln"){{
+            requirements(Category.crafting, with(Items.silicon, 180, Items.titanium, 100, Items.lead, 380, ExoItems.jupitium, 70));
+            craftEffect = Fx.smeltsmoke;
+            outputItem = new ItemStack(Items.surgeAlloy, 3);
+            craftTime = 85f;
+            size = 4;
+            hasPower = true;
+            itemCapacity = 30;
+            drawer = new DrawMulti(new DrawDefault(), new DrawFlame());
+
+            consumePower(4f);
+            consumeItems(with(ExoItems.thermite, 3, Items.copper, 2, Items.lead, 2, Items.titanium, 3, Items.silicon, 2));
+        }};
+        nucleationFurnace = new GenericCrafter("nucliation-furnace"){{
+            requirements(Category.crafting, with(Items.silicon, 100, Items.titanium, 115, Items.graphite, 100, Items.thorium, 80));
+            craftEffect = Fx.none;
+            updateEffect = Fx.smokePuff;
+            outputItems = ItemStack.with( ExoItems.jupitium, 1, ExoItems.fissleMaterial, 2);
+            craftTime = 280f;
+            itemCapacity = 30;
+            liquidCapacity = 40;
+            size = 3;
+            hasPower = hasItems = hasLiquids = true;
+            drawer = new DrawMulti(new DrawRegion("-bottom"),
+                    new DrawLiquidRegion(),
+                    new DrawDefault(),
+                    new DrawFlame() {{
+                        flameRadiusIn = flameRadius = 0;
+                        flameRadiusMag = flameRadiusInMag = 0;
+                    }}
+            );
+            ambientSound = Sounds.loopSmelter;
+            ambientSoundVolume = 0.07f;
+            consumeLiquid(Liquids.water, 0.26f);
+            consumeItems(with(Items.thorium, 1));
+            consumePower(4.60f);
+        }};
+        voltriumFurnace = new GenericCrafter("voltirium-forge"){{
+            requirements(Category.crafting, with(Items.silicon, 200, Items.plastanium, 350, Items.surgeAlloy, 350, ExoItems.jupitium, 150, Items.titanium, 550, Items.thorium, 80));
+            craftEffect = ExoFx.lightErnExplosion.wrap(Color.valueOf("848ef6"));
+            updateEffect = Fx.none;
+            outputItems = ItemStack.with( ExoItems.voltriumAlloy, 2);
+            craftTime = 280f;
+            itemCapacity = 30;
+            liquidCapacity = 50;
+            size = 5;
+            hasPower = hasItems = hasLiquids = true;
+            drawer = new DrawMulti(new DrawRegion(),
+                    new DrawDefault(),
+                    new DrawGlowRegion("-heat"){{
+                        color = Color.valueOf("d6230a");
+                        glowIntensity = 0.8f;
+                        glowScale = 30f;
+                        alpha = 0.8f;
+                    }},
+                    new DrawFlame() {{
+                        flameRadius = 2;
+                        flameRadiusInMag = 1f;
+                        flameX = 5;
+                        flameY = 11;
+                        flameColor = Color.valueOf("848ef6");
+                    }},
+                    new DrawFlame() {{
+                        flameRadius = 2;
+                        flameRadiusInMag = 1f;
+                        flameX = -5;
+                        flameY = 11;
+                        flameColor = Color.valueOf("848ef6");
+                    }},
+                    new DrawFlame() {{
+                        flameRadius = 2;
+                        flameRadiusInMag = 1f;
+                        flameX = 5;
+                        flameY = -11;
+                        flameColor = Color.valueOf("848ef6");
+                    }},
+                    new DrawFlame() {{
+                        flameRadius = 2;
+                        flameRadiusInMag = 1f;
+                        flameX = -5;
+                        flameY = -11;
+                        flameColor = Color.valueOf("848ef6");
+                    }},
+                    new DrawFlame() {{
+                        flameRadius = 2;
+                        flameRadiusInMag = 1f;
+                        flameX = 11;
+                        flameY = -5;
+                        flameColor = Color.valueOf("848ef6");
+                    }},
+                    new DrawFlame() {{
+                        flameRadius = 2;
+                        flameRadiusInMag = 1f;
+                        flameX = 11;
+                        flameY = 5;
+                        flameColor = Color.valueOf("848ef6");
+                    }},
+                    new DrawFlame() {{
+                        flameRadius = 2;
+                        flameRadiusInMag = 1f;
+                        flameX = -11;
+                        flameY = -5;
+                        flameColor = Color.valueOf("848ef6");
+                    }},
+                    new DrawFlame() {{
+                        flameRadius = 2;
+                        flameRadiusInMag = 1f;
+                        flameX = -11;
+                        flameY = 5;
+                        flameColor = Color.valueOf("848ef6");
+                    }},
+                    new DrawFlame() {{
+                        flameRadius = 6;
+                        flameRadiusInMag = 3;
+                        flameColor = Color.valueOf("848ef6");
+            }}
+            );
+            ambientSound = Sounds.loopSmelter;
+            ambientSoundVolume = 0.07f;
+            consumeLiquid(Liquids.cryofluid, 0.26f);
+            consumeItems(with(ExoItems.osmium, 1, Items.surgeAlloy, 3));
+            consumePower(8.60f);
+        }};
+
+        theWorldCracker = new BurstDrill("Worldcracker-drill"){{
+            requirements(Category.production, with(Items.silicon, 300, Items.oxide, 20, Items.tungsten, 250, Items.thorium, 150));
+            drillTime = 461.25f;
+            size = 8;
+            hasPower = true;
+            tier = 100;
+            speedCurve = Interp.slowFast;
+            drillEffectRnd = 0f;
+            drillEffect = Fx.bigShockwave;
+            drillEffect = new MultiEffect(
+                    ExoFx.odinNukeStar.wrap(Pal.surgeAmmoBack, 30f),
+                    Fx.reactorsmoke.wrap(Pal.meltdownHit),
+                    new RadialEffect() {{
+                        effect = Fx.dynamicSpikes.wrap(Pal.meltdownHit, 30f);
+                        amount = 8;
+                        rotationSpacing = 45;
+                        lengthOffset = 18;
+                    }}
+            );
+            shake = 34f;
+            itemCapacity = 1000;
+            arrowColor = glowColor = Color.valueOf("feb380");
+            baseArrowColor = Color.valueOf("4a4b53");
+            arrowOffset = 5f;
+            arrowSpacing = 9f;
+            arrows = 3;
+
+            drillMultipliers.put(Items.beryllium, 2f);
+            liquidBoostIntensity = 2f;
+
+            //TODO different requirements
+            consumePower(6f);
+            consumeLiquid(Liquids.water, 4f / 60f);
+            consumeLiquid(Liquids.cryofluid, 0.75f / 60f).boost();
+        }};
 
         testShooter = new PowerShootTypeTurret("sus-turret"){{
             requirements(Category.turret, with(Items.copper, 100, Items.silicon, 100, Items.graphite, 60));
@@ -146,17 +376,188 @@ public class ExoBlocks{
             size = 5;
             health = 50000;
             armor = 20;
+            polyColor = Pal.meltdownHit;
+            polyRadius = 25f;
+            polySides = 360;
+            polyStroke = 3f;
             unitBuildTime = 60f * 8f;
-
+            hasItems = true;
             consumePower(8f / 60f);
 
             //intentionally set absurdly high to make this block not overpowered
             consumeLiquid(ExoLiquids.helium, 10f / 60f);
 
-            itemCapacity = 0;
-            researchCost = with(Items.silicon, 2500, Items.surgeAlloy, 20, Items.oxide, 30);
+            itemCapacity = 1;
+            researchCost = with(Items.silicon, 1500, Items.surgeAlloy, 20, Items.oxide, 30);
         }};
-        //serpulo
+
+        dartPad = new UnitCargoLoader("dart-pad"){{
+            requirements(Category.effect, with(Items.silicon, 100, Items.copper, 100, Items.graphite, 50));
+            unitType = ExoVanillaUnitTypes.dartShip;
+            size = 3;
+            health = 1000;
+            armor = 6;
+            polyColor = Pal.sapBullet;
+            polyRadius = 11f;
+            polySides = 360;
+            polyStroke = 1.2f;
+            unitBuildTime = 60f * 4f;
+            consumePower(8f / 60f);
+
+            //intentionally set absurdly high to make this block not overpowered
+
+            itemCapacity = 1;
+            researchCost = with(Items.copper, 1000, Items.silicon, 400, Items.graphite, 500);
+        }};
+        alephPad = new UnitCargoLoader("aleph-pad"){{
+            requirements(Category.effect, with(Items.silicon, 100, Items.copper, 100, Items.graphite, 50));
+            unitType = ExoVanillaUnitTypes.alephMech;
+            size = 3;
+            health = 1000;
+            armor = 6;
+            polyColor = Pal.bulletYellowBack;
+            polyRadius = 11f;
+            polySides = 360;
+            polyStroke = 1.2f;
+            unitBuildTime = 60f * 4f;
+            consumePower(8f / 60f);
+
+            //intentionally set absurdly high to make this block not overpowered
+
+            itemCapacity = 1;
+            researchCost = with(Items.copper, 1000, Items.silicon, 400, Items.graphite, 500);
+        }};
+        tauPad = new UnitCargoLoader("tau-pad"){{
+            requirements(Category.effect, with(Items.silicon, 200, Items.copper, 400, Items.titanium, 200));
+            unitType = ExoVanillaUnitTypes.tauMech;
+            size = 3;
+            health = 1000;
+            armor = 6;
+            polyColor = Pal.techBlue;
+            polyRadius = 11f;
+            polySides = 360;
+            polyStroke = 1.2f;
+            unitBuildTime = 60f * 4f;
+            consumePower(8f / 60f);
+
+            //intentionally set absurdly high to make this block not overpowered
+
+            itemCapacity = 1;
+            researchCost = with(Items.copper, 1000, Items.silicon, 400, Items.graphite, 500);
+        }};
+        tridentPad = new UnitCargoLoader("trident-pad"){{
+            requirements(Category.effect, with(Items.silicon, 200, Items.copper, 400, Items.titanium, 200));
+            unitType = ExoVanillaUnitTypes.tridentShip;
+            size = 3;
+            health = 1000;
+            armor = 6;
+            polyColor = Pal.heal;
+            polyRadius = 11f;
+            polySides = 360;
+            polyStroke = 1.2f;
+            unitBuildTime = 60f * 4f;
+            consumePower(8f / 60f);
+
+            //intentionally set absurdly high to make this block not overpowered
+
+            itemCapacity = 1;
+            researchCost = with(Items.copper, 1000, Items.silicon, 400, Items.graphite, 500);
+        }};
+
+
+        omegaPad = new UnitCargoLoader("omega-pad"){{
+            requirements(Category.effect, with(Items.silicon, 100, Items.copper, 100, Items.graphite, 50));
+            unitType = ExoVanillaUnitTypes.legionMech;
+            size = 7;
+            health = 2500;
+            armor = 10;
+            polyColor = Pal.meltdownHit;
+            polyRadius = 15f;
+            polySides = 360;
+            polyStroke = 1.2f;
+            unitBuildTime = 60f * 4f;
+            consumePower(8f / 60f);
+
+            //intentionally set absurdly high to make this block not overpowered
+
+            itemCapacity = 1;
+            researchCost = with(Items.copper, 1000, Items.silicon, 400, Items.graphite, 500);
+        }};
+        exudePad = new UnitCargoLoader("exude-pad"){{
+            requirements(Category.effect, with(Items.silicon, 100, Items.copper, 100, Items.graphite, 50));
+            unitType = ExoVanillaUnitTypes.exudeShip;
+            size = 7;
+            health = 2500;
+            armor = 10;
+            polyColor = Pal.meltdownHit;
+            polyRadius = 15f;
+            polySides = 360;
+            polyStroke = 1.2f;
+            unitBuildTime = 60f * 4f;
+            consumePower(8f / 60f);
+
+            //intentionally set absurdly high to make this block not overpowered
+
+            itemCapacity = 1;
+            researchCost = with(Items.copper, 1000, Items.silicon, 400, Items.graphite, 500);
+        }};
+
+        glaivePad = new UnitCargoLoader("glaive-pad"){{
+            requirements(Category.effect, with(Items.silicon, 100, Items.copper, 100, Items.graphite, 50));
+            unitType = UnitTypes.evoke;
+            size = 4;
+            health = 2500;
+            armor = 10;
+            polyColor = Pal.sapBullet;
+            polyRadius = 15f;
+            polySides = 360;
+            polyStroke = 1.2f;
+            unitBuildTime = 60f * 4f;
+            consumePower(8f / 60f);
+
+            //intentionally set absurdly high to make this block not overpowered
+
+            itemCapacity = 1;
+            researchCost = with(Items.copper, 1000, Items.silicon, 400, Items.graphite, 500);
+        }};
+        javalinPad = new UnitCargoLoader("javalin-pad"){{
+            requirements(Category.effect, with(Items.silicon, 200, Items.beryllium, 400, Items.tungsten, 200));
+            unitType = ExoVanillaUnitTypes.directorShip;
+            size = 4;
+            health = 2500;
+            armor = 10;
+            polyColor = Pal.techBlue;
+            polyRadius = 15f;
+            polySides = 360;
+            polyStroke = 1.2f;
+            unitBuildTime = 60f * 4f;
+            consumePower(8f / 60f);
+
+            //intentionally set absurdly high to make this block not overpowered
+
+            itemCapacity = 1;
+            researchCost = with(Items.copper, 1000, Items.silicon, 400, Items.graphite, 500);
+        }};
+        deltaPad = new UnitCargoLoader("delta-pad"){{
+            requirements(Category.effect, with(Items.silicon, 200, Items.copper, 400, Items.titanium, 200));
+            unitType = ExoVanillaUnitTypes.suppresserMech;
+            size = 4;
+            health = 2500;
+            armor = 10;
+            polyColor = Pal.surge;
+            polyRadius = 15f;
+            polySides = 360;
+            polyStroke = 1.2f;
+            unitBuildTime = 60f * 4f;
+            consumePower(8f / 60f);
+
+            //intentionally set absurdly high to make this block not overpowered
+
+            itemCapacity = 1;
+            researchCost = with(Items.copper, 1000, Items.silicon, 400, Items.graphite, 500);
+        }};
+
+        //serpul
         pine = new ItemTurret("pine-missile"){{
             requirements(Category.turret, with(Items.copper, 45, Items.lead, 45));
             ammo(
@@ -226,11 +627,9 @@ public class ExoBlocks{
                             progress = PartProgress.reload.curve(Interp.pow2In);
                             colorTo = new Color(1f, 1f, 1f, 0f);
                             color = Color.white;
-                            layerOffset = -0.01f;
                             mixColorTo = Pal.accent;
                             mixColor = new Color(1f, 1f, 1f, 0f);
                             under = true;
-                            outlineLayerOffset = 0.02f;
                         }}
                 );
             }};
@@ -328,7 +727,7 @@ public class ExoBlocks{
                 height = 15;
                 shrinkX = shrinkY = 0;
                 shieldDamageMultiplier = 1.25f;
-                lifetime = 50.1f;
+                lifetime = 20.1f;
                 hitEffect = despawnEffect = Fx.hitLancer;
             }};
         }};
@@ -1253,24 +1652,24 @@ public class ExoBlocks{
             outlineColor = Color.valueOf("202020");
             shoot = new ShootPattern(){{
                 shots = 6;
-                shotDelay = 3.5f;
+                shotDelay = 4.5f;
             }};
             consumePower(20f);
             drawer = new DrawTurret(){{
                 parts.addAll(
+                        new RegionPart("-underbody"){{
+                            under = true;
+                            mirror = false;
+                        }},
                         new RegionPart("-sidebody"){{
-                            progress = PartProgress.warmup.curve(Interp.fastSlow);
+                            progress = PartProgress.warmup.curve(Interp.pow4Out);
                             moves.add(new PartMove(PartProgress.recoil, 0f, -3f, 0f));
                             moves.add(new PartMove(PartProgress.warmup.delay(0.35f), 0f, -2f, 0f));
                             moveX = 2.5f;
                             mirror = under = true;
                         }},
-                        new RegionPart("-underbody"){{
-                            under = true;
-                            mirror = false;
-                        }},
                         new RegionPart("-barrel"){{
-                            progress = PartProgress.recoil.curve(Interp.fastSlow);
+                            progress = PartProgress.recoil.curve(Interp.pow4Out);
                             moveY = -6.5f;
                             mirror = false;
                         }}
@@ -1354,6 +1753,109 @@ public class ExoBlocks{
                 Color heatc = Color.valueOf("ff923f");
                 heatColor = heatc;
                 parts.addAll(
+                        new EffectSpawnPart() {{
+                            useProgress = true;
+                            mirror = false;
+                            progress = PartProgress.recoil;
+                            y = 4.25f;
+                            width = 8;
+                            randomEffectRot = 10;
+                            effectRot = 1;
+                            effect = new ParticleEffect(){{
+                                particles = 2;
+                                length = 130;
+                                lifetime = 36;
+                                sizeFrom = 5f;
+                                sizeTo = 1.3f;
+                                cone = 4;
+                                offset = -120;
+                                useRotation = true;
+                                interp = Interp.pow4Out;
+                                sizeInterp = Interp.pow2In;
+                                colorFrom = Color.valueOf("91b3ff");
+                                colorTo = Pal.darkFlame.cpy().a(0.6f);
+                                layer = 100.3F;
+                            }};
+                            effectChance = 0.5f;
+                        }},
+                        new EffectSpawnPart() {{
+                            useProgress = true;
+                            mirror = false;
+                            progress = PartProgress.recoil;
+                            y = 4.25f;
+                            width = 8;
+                            randomEffectRot = 15;
+                            effectRot = 1;
+                            effect = new ParticleEffect(){{
+                                particles = 2;
+                                length = 160;
+                                lifetime = 36;
+                                sizeFrom = 5f;
+                                sizeTo = 0.3f;
+                                cone = 4;
+                                offset = -120;
+                                useRotation = true;
+                                interp = Interp.pow4Out;
+                                sizeInterp = Interp.pow2In;
+                                colorFrom = Color.valueOf("91b3ff");
+                                colorTo = Color.valueOf("ff8d42").cpy().a(0.6f);
+                                layer = 100.3F;
+                            }};
+                            effectChance = 0.5f;
+                        }},
+                        new EffectSpawnPart() {{
+                            useProgress = true;
+                            mirror = false;
+                            width = 5;
+                            progress = PartProgress.recoil;
+                            y = 4.25f;
+                            randomEffectRot = 6;
+                            effectRot = 1;
+                            effect = ExoShootFx.sparkLargeHelium;
+                            effectChance = 0.3f;
+                        }},
+
+                        new EffectSpawnPart() {{
+                            useProgress = true;
+                            mirror = false;
+                            progress = PartProgress.recoil;
+                            y = 4.25f;
+                            width = 8;
+                            randomEffectRot = 7;
+                            effectRot = 1;
+                            effect = ExoShootFx.fusionTorchSpark;
+                            effectChance = 0.4f;
+                        }},
+
+                        new EffectSpawnPart() {{
+                            useProgress = true;
+                            mirror = true;
+                            progress = PartProgress.heat;
+                            y = -10.25f;
+                            x = -7;
+                            randomEffectRot = 1;
+                            rotation = 135;
+                            effectRot = 1;
+                            effect = new ParticleEffect(){{
+                                particles = 2;
+                                length = 30;
+                                lifetime = 60;
+                                sizeFrom = 2.9f;
+                                sizeTo = 5;
+                                cone = 4;
+                                offset = -120;
+                                useRotation = true;
+                                interp = Interp.pow4Out;
+                                sizeInterp = Interp.pow10In;
+                                colorFrom = Color.valueOf("91b3ff");
+                                colorTo = Color.valueOf("ff8d42").cpy().a(0.4f);
+//                                colorFrom = Color.valueOf("afb5bb").cpy().a(0.6f);
+//                                colorTo = Color.valueOf("767676").cpy().a(0);
+                                layer = 100.3F;
+                            }};
+                            effectChance = 0.3f;
+                        }},
+
                         new HaloPart(){{
                             progress = PartProgress.recoil;
                             colorTo = Color.valueOf("ff5941");
@@ -1489,55 +1991,6 @@ public class ExoBlocks{
                             strokeTo = 1.9f;
                             radius = radiusTo = 9f;
                             y = -23;
-                        }},
-                        new HaloPart(){{
-                            progress = PartProgress.warmup.delay(0.22f);
-                            color = Color.valueOf("8ca9e8");
-                            layer = Layer.effect;
-                            y = -23;
-                            shapes = 4;
-                            stroke = 0;
-                            strokeTo = 2;
-                            triLength = 0f;
-                            triLengthTo = 5f;
-                            haloRotateSpeed = 1.7f;
-                            haloRadius  = haloRadiusTo = 9;
-                            tri = true;
-                            mirror = false;
-                            radius = 3.5f;
-                        }},
-                        new HaloPart(){{
-                            progress = PartProgress.warmup.delay(0.35f);
-                            color = Color.valueOf("8ca9e8");
-                            layer = Layer.effect;
-                            y = -23;
-                            haloRotation = 90f;
-                            shapeRotation = 180;
-                            shapes = 2;
-                            stroke = 0;
-                            strokeTo = 2;
-                            triLength = 0f;
-                            triLengthTo = 3f;
-                            haloRotateSpeed = 0;
-                            haloRadius  = haloRadiusTo = 12;
-                            tri = mirror = true;
-                            radius = 3f;
-                        }},
-                        new HaloPart(){{
-                            progress = PartProgress.warmup.delay(0.35f);
-                            color = Color.valueOf("8ca9e8");
-                            layer = Layer.effect;
-                            y = -23;
-                            haloRotation = 90f;
-                            shapes = 2;
-                            stroke = 0;
-                            strokeTo = 2;
-                            triLength = 0f;
-                            triLengthTo = 13f;
-                            haloRotateSpeed = 0;
-                            haloRadius  = haloRadiusTo = 12;
-                            tri = mirror = true;
-                            radius = 3f;
                         }}
                 );
             }};
@@ -1554,7 +2007,6 @@ public class ExoBlocks{
             targetUnderBlocks = false;
             shootY = 6f;
             consumePower(48f);
-            float r = range = 200f;
 
             loopSound = Sounds.shootSublimate;
             shootSound = Sounds.none;
@@ -1563,7 +2015,7 @@ public class ExoBlocks{
             ammo(
                     Liquids.hydrogen, new ExoContinuousFlameBulletType(){{
                         damage = 60f;
-                        length = r - 90;
+                        length = 110;
                         rangeChange = -90;
                         addDamageMultiplier(
                                 thermal, 1f
@@ -1582,44 +2034,26 @@ public class ExoBlocks{
                         oscMag = 0.06f;
                         buildingDamageMultiplier = 0.3f;
                         intervalBullets = 3;
-                        intervalRandomSpread = 60;
+                        intervalRandomSpread = 30;
                         bulletInterval = 3;
-                        intervalBullet = new FireBulletType(5.5f,10) {{
-                            lifetime = 20;
+                        intervalBullet = new FireBulletType(10.5f,10) {{
+                            lifetime = 50;
+                            velocityRnd = 0.7f;
                             incendChance = incendSpread = incendAmount = 0;
-                            instantDisappear = true;
+
                             pierceCap = 1;
                             radius = 4;
-                            despawnHit = true;
-                            despawnEffect = hitEffect = new MultiEffect(
-                                    ExoShootFx.shootHydrogenFlame,
-                                    ExoShootFx.sparkLargeHydrogen
-                            );
                             collides = true;
                             absorbable = false;
-//                            hitColor = Color.valueOf("7dbf5a");
-                            drag = 0.0001f;
-//                            colorFrom = Color.valueOf("e4ffd6");
-//                            colorMid = Color.valueOf("69cbff");
-//                            colorTo = Color.valueOf("7dbf5a");
-                            fragBullets = 1;
-                            fragRandomSpread = 0;
-                            fragBullet = new FireBulletType(5.5f,10) {{
-                                lifetime = 20;
-                                velocityRnd = 0.7f;
-                                incendChance = incendSpread = incendAmount = 0;
-
-                                pierceCap = 1;
-                                radius = 4;
-                                collides = true;
-                                absorbable = false;
-                                hitEffect = Fx.hitFlameSmall;
-//                            hitColor = Color.valueOf("7dbf5a");
-                                drag = 0.0001f;
-//                            colorFrom = Color.valueOf("e4ffd6");
-//                            colorMid = Color.valueOf("69cbff");
-//                            colorTo = Color.valueOf("7dbf5a");
-                            }};
+                            fireEffectChance = 0.6f;
+                            fireTrailChance = 0f;
+                            trailEffect = ExoFx.ballfireHydrogen;
+                            hitEffect = Fx.hitFlameSmall;
+                            hitColor = Color.valueOf("ffa42e");
+                            drag = 0.001f;
+                            colorFrom = Color.valueOf("91b3ff");
+                            colorMid = Color.valueOf("fff69b");
+                            colorTo = Color.valueOf("ff6623").a(0.4f);
                         }};
                         timescaleDamage = true;
                         lengthWidthPans = new float[]{
@@ -1630,16 +2064,16 @@ public class ExoBlocks{
                                 0.25f, 0.7f, 0.1f
                         };
                         colors = new Color[]{
+                                Color.valueOf("ff6623").a(0.6f),
                                 Color.valueOf("ffa42e").a(0.4f),
                                 Color.valueOf("ffd45b"),
                                 Color.valueOf("fff69b"),
-                                Color.valueOf("ff6623").a(0.4f),
-                                Color.valueOf("91a4ff00")
+                                Color.valueOf("91b3ff")
                         };
                     }},
                     ExoLiquids.helium, new ExoContinuousFlameBulletType(){{
                         damage = 60f;
-                        length = r;
+                        length = 200;
                         addDamageMultiplier(
                                 thermal, 1f
                         );
@@ -1657,48 +2091,27 @@ public class ExoBlocks{
                         pierceCap = 4;
                         pierceArmor = true;
                         buildingDamageMultiplier = 0.3f;
-                        intervalBullets = 2;
-                        intervalRandomSpread = 50;
+                        intervalBullets = 1;
+                        intervalRandomSpread = 20;
                         bulletInterval = 2;
-                        intervalBullet = new FireBulletType(8.5f,15) {{
-                            lifetime = 15;
+                        intervalBullet = new FireBulletType(13.5f,15) {{
+                            lifetime = 32;
                             pierceCap = 2;
                             radius = 3;
                             incendChance = 0;
                             collides = true;
                             absorbable = false;
-                            despawnHit = true;
-                            instantDisappear = true;
-                            despawnEffect = hitEffect =  new MultiEffect(
-                                    ExoShootFx.shootHeliumFlame,
-                                    ExoShootFx.sparkLargeHelium
-                            );
                             hitEffect = ExoHitFx.hitFlamePlasmaColor;
+                            fireEffectChance = 0.6f;
+                            fireTrailChance = 0f;
                             trailEffect2 = ExoFx.ballfireHelium;
-                            trailEffect = Fx.none;
-                            hitColor = Color.valueOf("ffda71");
+                            trailEffect = ExoFx.ballfireHelium;
+                            hitColor = Color.valueOf("ffa84a");
                             drag = 0.0001f;
-                            colorFrom = Color.valueOf("ecb5ff");
+                            colorFrom = Color.valueOf("91b3ff");
                             colorMid = Color.valueOf("ffda71");
-                            colorTo = Color.valueOf("ff5a37");
-                            fragBullets = 1;
-                            fragRandomSpread = 0;
-                            fragBullet = new FireBulletType(8.5f,15) {{
-                                lifetime = 15;
-                                pierceCap = 2;
-                                radius = 3;
-                                incendChance = 0;
-                                collides = true;
-                                absorbable = false;
-                                hitEffect = ExoHitFx.hitFlamePlasmaColor;
-                                trailEffect2 = ExoFx.ballfireHelium;
-                                trailEffect = Fx.none;
-                                hitColor = Color.valueOf("ffda71");
-                                drag = 0.0001f;
-                                colorFrom = Color.valueOf("ecb5ff");
-                                colorMid = Color.valueOf("ffda71");
-                                colorTo = Color.valueOf("ff5a37");
-                            }};
+                            colorTo = Color.valueOf("ff5a37").a(0.6f);
+
                         }};
                         timescaleDamage = true;
                         lengthWidthPans = new float[]{
@@ -1709,134 +2122,11 @@ public class ExoBlocks{
                                 0.25f, 0.7f, 0.1f
                         };
                         colors = new Color[]{
-                                Color.valueOf("ff5a37").a(0.55f),
-                                Color.valueOf("ffa84a").a(0.8f),
+                                Color.valueOf("ff5a37").a(0.4f),
+                                Color.valueOf("ffa84a").a(0.6f),
                                 Color.valueOf("ffda71"),
-                                Color.valueOf("e496ff"),
-                                Color.white
-                        };
-                    }},
-                    Liquids.ozone, new ExoContinuousFlameBulletType(){{
-                        damage = 60f;
-                        length = r;
-                        addDamageMultiplier(
-                                thermal, 1f
-                        );
-                        flareColor = Color.valueOf("5cb1ff");
-                        flareRotSpeed = 3;
-                        flareWidth = 5;
-                        flareLength = 32;
-                        intervalBullets = 2;
-                        intervalRandomSpread = 30;
-                        bulletInterval = 2;
-                        intervalBullet = new FireBulletType(8.5f,15) {{
-                            lifetime = 15;
-                            pierceCap = 2;
-                            incendChance = incendSpread = incendAmount = 0;
-                            instantDisappear = true;
-                            radius = 3;
-                            collides = true;
-                            absorbable = false;
-                            despawnHit = true;
-                            despawnEffect = hitEffect = new MultiEffect(
-                                    ExoShootFx.shootOzoneFlame,
-                                    ExoShootFx.sparkLargeOzone
-                            );
-                            trailEffect2 = ExoFx.ballfireHelium;
-                            trailEffect = Fx.none;
-                            hitColor = Color.valueOf("ffda71");
-                            drag = 0.0001f;
-                            colorFrom = Color.valueOf("ecb5ff");
-                            colorMid = Color.valueOf("ffda71");
-                            colorTo = Color.valueOf("ff5a37");
-                        }};
-                        shootEffect = new MultiEffect(
-                                ExoShootFx.shootOzoneFlame,
-                                ExoShootFx.sparkLargeOzone
-                        );
-                        hitEffect = new MultiEffect(
-                                ExoHitFx.ozoneFlameHit
-                        );
-
-                        ammoMultiplier = 1.2f;
-                        width = 7.1f;
-                        oscScl = 1.8f;
-                        oscMag = 0.05f;
-                        knockback = 1f;
-                        pierceCap = 6;
-                        pierceArmor = true;
-                        buildingDamageMultiplier = 0.3f;
-                        timescaleDamage = true;
-                        lengthWidthPans = new float[]{
-                                1.12f, 1.3f, 0.32f,
-                                1f, 1f, 0.3f,
-                                0.8f, 0.9f, 0.2f,
-                                0.5f, 0.8f, 0.15f,
-                                0.25f, 0.7f, 0.1f
-                        };
-                        colors = new Color[]{
-                                Color.valueOf("b876ff").a(0.6f),
-                                Color.valueOf("9374ff").a(0.8f),
-                                Color.valueOf("5cb1ff"),
-                                Color.valueOf("a1f7ff"),
-                                Color.white
-                        };
-                    }},
-                    Liquids.cyanogen, new ExoContinuousFlameBulletType(){{
-                        damage = 260f;
-                        length = r + 80;
-                        rangeChange = 80;
-                        addDamageMultiplier(
-                                thermal, 1f
-                        );
-                        drawFlare = false;
-
-                        shootEffect = new MultiEffect(
-                                ExoShootFx.shootCyanogenFlame,
-                                ExoShootFx.sparkLargeCyanogen
-                        );
-                        hitEffect = new MultiEffect(
-                                ExoHitFx.CyanogenFlameHit
-                        );
-                        intervalBullets = 2;
-                        intervalRandomSpread = 30;
-                        bulletInterval = 2;
-                        intervalBullet = new FireBulletType(8.5f,15) {{
-                            lifetime = 15;
-                            pierceCap = 2;
-                            instantDisappear = true;
-                            radius = 3;
-                            incendChance = incendSpread = incendAmount = 0;
-                            collides = true;
-                            absorbable = false;
-                            despawnHit = true;
-                            despawnEffect = hitEffect = new MultiEffect(
-                                    ExoShootFx.shootCyanogenFlame,
-                                    ExoShootFx.sparkLargeCyanogen
-                            );
-                            trailEffect2 = ExoFx.ballfireHelium;
-                            trailEffect = Fx.none;
-                            hitColor = Color.valueOf("ffda71");
-                            drag = 0.0001f;
-                            colorFrom = Color.valueOf("ecb5ff");
-                            colorMid = Color.valueOf("ffda71");
-                            colorTo = Color.valueOf("ff5a37");
-                        }};
-                        ammoMultiplier = 1.2f;
-                        width = 6f;
-                        oscScl = 4.8f;
-                        oscMag = 0.05f;
-                        knockback = 1f;
-                        pierceArmor = true;
-                        buildingDamageMultiplier = 0.3f;
-                        timescaleDamage = true;
-                        colors = new Color[]{
-                                Color.valueOf("1e1ef6").a(0.2f),
-                                Color.valueOf("5353ff").a(0.25f),
-                                Color.valueOf("ff5c87").a(0.6f),
-                                Color.valueOf("3b88ff"),
-                                Color.valueOf("5cffff"),
-                                Color.valueOf("5cb1ff")
+                                Color.valueOf("91b3ff"),
+                                Color.valueOf("aceaff")
                         };
                     }}
             );
@@ -2090,7 +2380,7 @@ public class ExoBlocks{
                             progress = PartProgress.warmup;
                             mirror = true;
                             moveX = 2;
-                            moveRot = 20;
+                            moveY = -5;
                             heatColor = Color.red.cpy();
                         }});
             }};
@@ -2112,12 +2402,14 @@ public class ExoBlocks{
             outlineColor = Color.valueOf("202020");
             recoil = 7f;
             reload = 680f;
-            shake = 6f;
+            shake = 36f;
             smokeEffect = Fx.none;
             heatColor = Color.red;
             rotateSpeed = 0.85f;
             size = 8;
             shootY = 14;
+            heatRequirement = 20;
+            maxHeatEfficiency = 1;
             cooldownTime = 400;
             recoilTime = 200;
             scaledHealth = 280;
@@ -2131,6 +2423,81 @@ public class ExoBlocks{
             consumePower(24.0f);
             drawer = new DrawTurret("reinforced-"){{
                 parts.addAll(
+                        new EffectSpawnPart() {{
+                            useProgress = true;
+                            mirror = true;
+                            progress = PartProgress.heat;
+                            y = -23.0f;
+                            x = 7;
+                            rotation = -190;
+                            randomEffectRot = 1;
+                            effectRot = 1;
+                            effect = new ParticleEffect(){{
+                                particles = 2;
+                                length = 50;
+                                lifetime = 130;
+                                sizeFrom = 2.9f;
+                                sizeTo = 5;
+                                cone = 4;
+                                offset = -120;
+                                useRotation = true;
+                                interp = Interp.pow4Out;
+                                sizeInterp = Interp.pow2In;
+                                colorFrom = Color.valueOf("afb5bb").cpy().a(0.6f);
+                                colorTo = Color.valueOf("767676").cpy().a(0);
+                                layer = 100.3F;
+                            }};
+                            effectChance = 0.3f;
+                        }},
+                        //streamfront
+                        new EffectSpawnPart() {{
+                            useProgress = true;
+                            mirror = false;
+                            progress = PartProgress.heat;
+                            y = 14.0f;
+                            x = 0;
+                            randomEffectRot = 13;
+                            effectRot = 1;
+                            effect = new ParticleEffect(){{
+                                particles = 4;
+                                length = 30;
+                                lifetime = 130;
+                                sizeFrom = 2.9f;
+                                sizeTo = 5;
+                                cone = 4;
+                                offset = -120;
+                                useRotation = true;
+                                interp = Interp.pow4Out;
+                                sizeInterp = Interp.pow2In;
+                                colorFrom = Color.valueOf("afb5bb").cpy().a(0.6f);
+                                colorTo = Color.valueOf("767676").cpy().a(0);
+                                layer = 100.3F;
+                            }};
+                            effectChance = 0.1f;
+                        }},
+
+                        new RegionPart("-glowflash"){{
+                            progress = PartProgress.warmup;
+                            blending = Blending.additive;
+                            y = 14;
+                            xscl = yScl = 0;
+                            growX = growY = 0.5f;
+                            colorTo =  Color.valueOf("ffb98b");
+                            color = Color.valueOf("ffb98b00");
+                            layer = Layer.effect;
+                            outline = mirror = false;
+                        }},
+                        new RegionPart("-glowflash"){{
+                            progress = PartProgress.warmup;
+                            y = 14;
+                            blending = Blending.additive;
+                            xscl = yScl = 0;
+                            growX = growY = 0.75f;
+                            colorTo =  Color.valueOf("ed594060");
+                            color = Color.valueOf("ed594000");
+                            layer = Layer.effect;
+                            outline = mirror = false;
+                        }},
                         new RegionPart("-afterglow5"){{
                             progress = PartProgress.warmup.curve(Interp.fastSlow).delay(0.55f).blend(PartProgress.heat, 0.2f);
                             moveY = -2.5f;
@@ -2176,6 +2543,53 @@ public class ExoBlocks{
                             layer = Layer.effect;
                             outline = mirror = false;
                         }},
+
+                        new RegionPart("-afterglow5"){{
+                            progress = PartProgress.warmup;
+                            moveY = -2.5f;
+                            moves.add(new PartMove(PartProgress.recoil, 0f, -3f, 0f));
+                            colorTo =  Color.valueOf("ffffff");
+                            color = Color.valueOf("ffffff00");
+                            layer = Layer.effect;
+                            outline = mirror = false;
+                        }},
+                        new RegionPart("-afterglow4"){{
+                            progress = PartProgress.warmup;
+                            moveY = -2.5f;
+                            moves.add(new PartMove(PartProgress.recoil, 0f, -3f, 0f));
+                            colorTo =  Color.valueOf("ffffff");
+                            color = Color.valueOf("ffffff00");
+                            layer = Layer.effect;
+                            outline = mirror = false;
+                        }},
+                        new RegionPart("-afterglow3"){{
+                            progress = PartProgress.warmup;
+                            moveY = -2.5f;
+                            moves.add(new PartMove(PartProgress.recoil, 0f, -3f, 0f));
+                            colorTo =  Color.valueOf("ffffff");
+                            color = Color.valueOf("ffffff00");
+                            layer = Layer.effect;
+                            outline = mirror = false;
+                        }},
+                        new RegionPart("-afterglow2"){{
+                            progress = PartProgress.warmup;
+                            moveY = -2.5f;
+                            moves.add(new PartMove(PartProgress.recoil, 0f, -3f, 0f));
+                            colorTo =  Color.valueOf("ffffff");
+                            color = Color.valueOf("ffffff00");
+                            layer = Layer.effect;
+                            outline = mirror = false;
+                        }},
+                        new RegionPart("-afterglow1"){{
+                            progress = PartProgress.warmup;
+                            moveY = -2.5f;
+                            moves.add(new PartMove(PartProgress.recoil, 0f, -3f, 0f));
+                            colorTo =  Color.valueOf("ffffff");
+                            color = Color.valueOf("ffffff00");
+                            layer = Layer.effect;
+                            outline = mirror = false;
+                        }},
+
                         new RegionPart("-sides"){{
                             progress = PartProgress.warmup.curve(Interp.fastSlow).delay(0.1f);
                             moves.add(new PartMove(PartProgress.recoil, 0f, -2f, 0f));
@@ -2220,29 +2634,29 @@ public class ExoBlocks{
 
             ammo(
                    Items.oxide, new ExoLaserBulletType(){{
-                        damage = 20f;
+                        damage = 200f;
                         length = 450f;
                         addDamageMultiplier(
                                 thermal, 1f
                         );
-                        shootEffect = ExoShootFx.HaborymShootColor;
+                        shootEffect = new MultiEffect(ExoShootFx.instShootColor, ExoShootFx.nuclearFuryShoot);
                         hitEffect = ExoFx.coloredHitLarge;
                         lifetime = 20;
                         width = 40;
-                        intervalBullets = 10;
-                        intervalBullet = new FireBulletType(5.5f,30) {{
-                            lifetime = 30;
-                            radius = 3;
-                            collides = true;
-                            absorbable = false;
-                            hitEffect = ExoHitFx.fireHitColor;
-                            hitColor = Color.valueOf("7dbf5a");
-                            drag = 0.0001f;
-                            colorFrom = Color.valueOf("e4ffd6");
-                            colorMid = Color.valueOf("69cbff");
-                            colorTo = Color.valueOf("7dbf5a");
-                        }};
-                        chargeEffect = new MultiEffect(ExoFx.starChargeColor);
+//                        intervalBullets = 10;
+//                        intervalBullet = new FireBulletType(5.5f,30) {{
+//                            lifetime = 30;
+//                            radius = 3;
+//                            collides = true;
+//                            absorbable = false;
+//                            hitEffect = ExoHitFx.fireHitColor;
+//                            hitColor = Color.valueOf("7dbf5a");
+//                            drag = 0.0001f;
+//                            colorFrom = Color.valueOf("e4ffd6");
+//                            colorMid = Color.valueOf("69cbff");
+//                            colorTo = Color.valueOf("7dbf5a");
+//                        }};
+                        chargeEffect = new MultiEffect(ExoChargeFx.nuclearFuryChargeOxide);
                         hitColor = Color.valueOf("7dbf5a");
                         lifetime = 20;
                         knockback = 1f;
@@ -2251,58 +2665,68 @@ public class ExoBlocks{
 
                         colors = new Color[]{Color.valueOf("7dbf5a").a(0.55f), Color.valueOf("82ed78").a(0.7f), Color.valueOf("69cbff"), Color.valueOf("85f1d5"), Color.valueOf("b9ffe4")};
                     }},
-                    Items.thorium, new ExoLaserBulletType(){{
-                        colors = new Color[]{ExoPal.cronusRed.cpy().a(0.5f), ExoPal.cronusRedlight.cpy().a(0.8f), Color.valueOf("b4addb"), Color.valueOf("64bcff"), Color.white};
+                    Items.thorium, new ExoContinuousFlameBulletType(){{
+                        colors = new Color[]{ExoPal.cronusRed.cpy().a(0.4f), ExoPal.cronusRedlight.cpy().a(0.6f), Color.valueOf("b4addb80"), Color.valueOf("64bcff"), Color.white};
                         addDamageMultiplier(
                                 thermal, 1f
                         );
-                        chargeEffect = new MultiEffect(ExoFx.starChargeRed);
-                        damage = 1540;
-                        width = 55;
-                        sideAngle = 45f;
-                        laserEffect = ExoFx.randLifeSparkCone;
-                        shootEffect = ExoFx.empyreanStarHitMedium;
+                        chargeEffect = new MultiEffect(ExoChargeFx.nuclearFuryChargeThorium, ExoChargeFx.nuclearChargeShort);
+                        damage = 2540;
+                        width = 12;
+                        drawFlare = false;
+                        shootEffect = new MultiEffect(
+                                ExoShootFx.nuclearFuryShoot,
+                                new ParticleEffect() {{
+                                    colorFrom =  Color.valueOf("64bcff");
+                                    colorTo = ExoPal.cronusRedlight;
+                                    particles = 30;
+                                    cone = 5;
+                                    lifetime = 65;
+                                    length = 425;
+                                    interp = Interp.pow4Out;
+                                    sizeInterp = Interp.pow2In;
+                                    sizeFrom = 8;
+                                    sizeTo = 0.3f;
+                                }},
+                                new ParticleEffect() {{
+                                    colorFrom =  Color.valueOf("64bcff");
+                                    colorTo = ExoPal.cronusRed;
+                                    particles = 30;
+                                    cone = 3;
+                                    lifetime = 65;
+                                    length = 525;
+                                    interp = Interp.pow4Out;
+                                    sizeInterp = Interp.pow2In;
+                                    sizeFrom = 6;
+                                    sizeTo = 0.3f;
+                                }},
+                                ExoFx.nuclearSpark,
+                                ExoFx.nuclearSpark,
+                                ExoFx.nuclearSpark,
+                                ExoFx.nuclearSpark,
+                                ExoFx.nuclearSpark,
+                                ExoFx.nuclearSpark,
+                                ExoFx.nuclearSpark,
+                                ExoFx.nuclearSpark,
+                                ExoFx.nuclearSpark,
+                                ExoFx.nuclearSpark,
+                                ExoFx.heliumStarFlash
+                        );
                         buildingDamageMultiplier = 0.25f;
                         hitEffect = ExoFx.coloredHitLarge;
                         lightningColor = hitColor = ExoPal.cronusRed;
-                        lightningSpacing = 30;
-                        lightningLength = 10;
-                        lightningDelay = 0.6f;
-                        lightningLengthRand = 0;
-                        lightningDamage = 50;
-                        lightningAngleRand = 30f;
-                        lightningType = new BulletType(3.4f, 23f){{
-                            hitSize = 7f;
-                            lifetime = 28f;
-                            pierce = true;
-                            collidesAir = false;
-                            statusDuration = 60f * 4;
-                            hitEffect = ExoHitFx.hitFlamePlasmaColor;
-                            despawnEffect = Fx.none;
-                            status = StatusEffects.burning;
-                            keepVelocity = false;
-                            hittable = false;
-                            shootEffect = new Effect(32f, 80f, e -> {
-                                color(Color.white, ExoPal.cronusRed, Color.gray, e.fin());
-
-                                randLenVectors(e.id, 10, e.finpow() * 60f, e.rotation, 90f, (x, y) -> {
-                                    Fill.circle(e.x + x, e.y + y, 0.65f + e.fout() * 1.5f);
-                                    Drawf.light(e.x + x, e.y + y, 16f * e.fout(), ExoPal.cronusRed, 0.6f);
-                                });
-                            });
-                        }};
-                        hitSize = 34;
-                        lifetime = 36f;
-                        drawSize = 400f;
+                        hitSize = 14;
+                        lifetime = 12f;
+                        drawSize = 100f;
                         collidesAir = false;
                         length = 470f;
                         ammoMultiplier = 1f;
                     }},
-                    Items.surgeAlloy, new AcceleratingLaserBulletType(200f) {{
+                    Items.surgeAlloy, new AcceleratingLaserBulletType(800f) {{
                         lifetime = 80f;
                         rangeChange = 350;
-                        shootEffect = ExoShootFx.HaborymShootColor;
-                        chargeEffect = new MultiEffect(ExoFx.starChargeYellow);
+                        shootEffect = ExoShootFx.nuclearFuryShoot;
+                        chargeEffect = new MultiEffect(ExoChargeFx.nuclearFuryChargeSurge);
                         maxLength = 350f;
                         laserSpeed = 85f;
                         pierceArmor = true;
@@ -2312,7 +2736,7 @@ public class ExoBlocks{
                         lightningLengthRand = 8;
                         lightningDamage = 50;
                         collidesAir = false;
-                        accel = 5;
+                        accel = 10;
                         fadeInTime = 8f;
                         fadeTime = 30f;
                         oscOffset = 0.3f;
@@ -2355,13 +2779,26 @@ public class ExoBlocks{
                             useProgress = true;
                             mirror = false;
                             progress = PartProgress.charge.curve(Interp.fastSlow);
-                            y = 33f;
+                            y = 27f;
                             width = 85;
                             height = 15;
-                            effectColor = Color.valueOf("7dbf5a");
-                            effect = ExoFx.railgunSpark;
+                            effectColor = Color.valueOf("3df164");
+                            effect = ExoFx.railgunSpark2;
                             randomEffectRot = 5;
                             effectChance = 0.5f;
+                        }},
+                        new EffectSpawnPart() {{
+                            useProgress = true;
+                            mirror = true;
+                            progress = PartProgress.charge.curve(Interp.fastSlow);
+                            y = 37f;
+                            width = 6;
+                            height = 12;
+                            effectColor = Color.valueOf("3df164");
+                            effect = ExoFx.railgunSpark2;
+                            rotation = 120;
+                            randomEffectRot = 5;
+                            effectChance = 0.2f;
                         }},
                         new FlarePart(){{
                             progress = PartProgress.charge.curve(Interp.fastSlow);
@@ -2376,17 +2813,18 @@ public class ExoBlocks{
                             stroke = 2.5f;
                         }},
                         new RegionPart("-wing"){{
-                            progress = PartProgress.warmup.curve(Interp.fastSlow).blend(PartProgress.charge, 0.55f);
-                            moves.add(new PartMove(PartProgress.charge.curve(Interp.fastSlow).delay(0.2f), 0f, 0f,  -5f));
-                            moves.add(new PartMove(PartProgress.recoil, 0f, -2f, 0f));
-                            moveX = 10.5f;
+                            progress = PartProgress.warmup.curve(Interp.circleOut);
+                            moves.add(new PartMove(PartProgress.recoil.delay(0.10f), 0f, -4.3f,  0f));
+                            moves.add(new PartMove(PartProgress.recoil, 7f, 0f, 0f));
+                            moveX = 5.5f;
                             under = true;
                             mirror = true;
                         }},
                         new RegionPart("-small-wing"){{
-                            progress = PartProgress.warmup.delay(0.2f).blend(PartProgress.charge, 0.55f);
-                            moves.add(new PartMove(PartProgress.recoil.delay(0.15f), 0f, -2f, 0f));
-                            moveX = 6.5f;
+                            progress = PartProgress.warmup.curve(Interp.circleOut).delay(0.1f);
+                            moves.add(new PartMove(PartProgress.recoil, 5f, 0f, 0f));
+                            moves.add(new PartMove(PartProgress.recoil.delay(0.10f), 0f, -2f, 0f));
+                            moveX = 3.5f;
                             moveY = 2;
                             under = true;
                             mirror = true;
@@ -2400,7 +2838,7 @@ public class ExoBlocks{
                             moves.add(new PartMove(PartProgress.charge.delay(0.3f), -3f, 0f, -1f));
                             colorTo = Color.valueOf("c1ffbe");
                             mixColor = Color.valueOf("45ff3d");
-                            color = Color.valueOf("3df164").a(0);
+                            color = Color.valueOf("3df164").cpy().a(0);
                             y = 23;
                             moveY = 16;
                             blending = Blending.additive;
@@ -2409,8 +2847,9 @@ public class ExoBlocks{
                 );
             }};
 
-            shootType = new ExoBasicBulletType (6f, 285) {{
-                backColor = lightningColor = hitColor = trailColor = Color.valueOf("3df164");
+            shootType = new ExoBasicBulletType (5.1f, 685) {{
+                backColor = lightningColor = trailColor =Color.valueOf("12d625");
+                hitColor =  Color.valueOf("3df164");
                 addDamageMultiplier(
                         energy, 0.2f,
                         radiation, 0.8f
@@ -2419,7 +2858,7 @@ public class ExoBlocks{
                 trailEffect = new ParticleEffect(){{
                     region = "exogenesis-gamma-pulse-back";
                     colorFrom = Color.valueOf("3df164");
-                    colorTo = Color.valueOf("3df164").a(0f);
+                    colorTo = Color.valueOf("12d625").cpy().a(0f);
                     particles = 1;
                     offset = -90;
                     sizeTo = sizeFrom = 45;
@@ -2436,12 +2875,11 @@ public class ExoBlocks{
                 knockback = 20;
                 pierceArmor = true;
                 pierce = true;
-                pierceCap = 1;
                 width = height = 90;
                 hitSize = 35;
                 shrinkX = shrinkY = 0;
                 shieldDamageMultiplier = 1.25f;
-                lifetime = 90;
+                lifetime = 50;
                 hitEffect = despawnEffect = ExoFx.hitEmpColorSpark;
             }};
         }};

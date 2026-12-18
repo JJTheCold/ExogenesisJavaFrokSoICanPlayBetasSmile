@@ -13,10 +13,13 @@ import mindustry.entities.bullet.BulletType;
 import mindustry.gen.*;
 import mindustry.graphics.*;
 
+import static exogenesis.graphics.BHDrawf.teamColor;
+
 
 public class StarBulletType extends BulletType {
     public float radius = 9f;
-    public Color realColor = ExoPal.cronusRed;
+    public Color realColor1 = ExoPal.cronusRed;
+    public Color realColor = ExoPal.cronusRedlight;
     public Effect realHitEffect = ExoFx.hitEmpColorSpark;
     public float rotationSpeed;
     public Effect swirlEffect;
@@ -27,10 +30,10 @@ public class StarBulletType extends BulletType {
     public StarBulletType(float speed, float damage){
         this.speed = speed;
         this.damage = damage;
-        this.swirlEffect = new SwirlEffect();
-        this.swirlInterval = 3.0F;
-        this.swirlEffects = 4;
-        this.rotationSpeed = 160;
+        //this.swirlEffect = new SwirlEffect();
+        //this.swirlInterval = 3.0F;
+        //this.swirlEffects = 4;
+        //this.rotationSpeed = 160;
         hitEffect = Fx.none;
         despawnEffect = Fx.none;
         pierce = true;
@@ -86,26 +89,29 @@ public class StarBulletType extends BulletType {
 
         Effect.shake(despawnShake, despawnShake, b);
     }
-    public void updateTrailEffects(Bullet b) {
-        super.updateTrailEffects(b);
-        if (this.swirlEffect != null && this.swirlInterval > 0.0F && b.time <= b.lifetime - this.swirlEffect.lifetime && b.timer(0, this.swirlInterval)) {
-            for(int i = 0; i < this.swirlEffects; ++i) {
-                this.swirlEffect.at(b.x, b.y, this.rotationSpeed * (this.counterClockwise ? -1.0F : 1.0F), this.realColor, b);
-            }
-        }
-
-    }
+//    public void updateTrailEffects(Bullet b){
+//        super.updateTrailEffects(b);
+//
+//        if(swirlInterval > 0f && b.time <= b.lifetime - swirlEffect.lifetime){
+//            if(b.timer(0, swirlInterval)){
+//                for(int i = 0; i < swirlEffects; i++){
+//                    swirlEffect.at(b.x, b.y, rotationSpeed * (counterClockwise ? -1f : 1f), this.realColor, b);
+//                }
+//            }
+//        }
+//    }
     @Override
     public void draw(Bullet b){
         Draw.color(realColor);
         Fill.circle(b.x, b.y, realRadius(b.fin()));
+        Draw.rect("circle-shadow", b.x, b.y, radius * 1.8f, radius * 1.8f, 0);
         Draw.color(Color.white);
         Fill.circle(b.x, b.y, realRadius(b.fin())/2);
-        Draw.rect("circle-shadow", b.x, b.y, radius * 1.8f, radius * 1.8f, 0);
         float z = Draw.z();
         Draw.z(Layer.bullet - 1);
-        Draw.color(realColor,b.fin());
+        Draw.color(realColor1,b.fin());
         Draw.blend(Blending.additive);
+        Draw.rect("circle-shadow", b.x, b.y, radius * 3f, radius * 3f, 0);
         Draw.rect("circle-shadow", b.x, b.y, radius * 4f, radius * 4f, 0);
         Draw.blend();
         Draw.z(z);
@@ -125,6 +131,6 @@ public class StarBulletType extends BulletType {
     @Override
     public void drawLight(Bullet b){
         if(lightOpacity <= 0f || lightRadius <= 0f) return;
-        Drawf.light(b, lightRadius * (0.5f + 0.5f * b.fin()), realColor, lightOpacity);
+        Drawf.light(b, lightRadius * (0.5f + 0.5f * b.fin()), realColor1, lightOpacity);
     }
 }
